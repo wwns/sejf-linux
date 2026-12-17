@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zaszyfrowany sejf na pulpicie Linux — kompletna instrukcja z ikoną</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #1e262e;
+      --muted: #566473;
+      --steel-dark: #2c353d;
+      --steel: #465461;
+      --steel-light: #607282;
+      --border: #d7e0e8;
+      --gold: #d9a520;
+      --gold-soft: #fff8e6;
+      --gold-ink: #6e4f05;
+      --danger: #c93b3b;
+      --danger-soft: #fdf0f0;
+      --ok: #1f7a4d;
+      --ok-soft: #edf8f2;
+      --code-bg: #1f2730;
+      --code-head: #2b3540;
+      --code-ink: #e7eef5;
+      --shadow: 0 6px 24px rgba(30, 38, 46, 0.07);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #141a20;
+      --surface: #1d252e;
+      --surface-alt: #232c36;
+      --ink: #e9eff5;
+      --muted: #a2b0be;
+      --border: #313d4a;
+      --gold-soft: #2e2715;
+      --gold-ink: #f3d277;
+      --danger-soft: #351f22;
+      --ok-soft: #1a2f26;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.62;
+      font-size: 15.5px;
+    }
+
+    a { color: var(--steel-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      background: linear-gradient(135deg, #222a31 0%, #3a4650 55%, #465461 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--gold);
+      padding: 28px 20px 26px;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex: 1 1 540px;
+    }
+
+    .hero-icon {
+      width: 82px;
+      height: 82px;
+      flex: 0 0 82px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 18px;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+    }
+
+    .hero-icon svg { width: 100%; height: 100%; }
+
+    .hero-text h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-text p {
+      margin: 0;
+      color: #d6e0e9;
+      font-size: 0.96rem;
+      max-width: 68ch;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #f4f7fa;
+    }
+
+    .badge-gold {
+      background: rgba(217, 165, 32, 0.22);
+      border-color: rgba(217, 165, 32, 0.55);
+      color: #f8de8c;
+    }
+
+    .hero-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-top {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-top:hover { background: rgba(255,255,255,0.22); }
+
+    .layout {
+      max-width: 1180px;
+      margin: 26px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .toc {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: var(--ink);
+      font-size: 0.89rem;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+
+    .toc a:hover {
+      background: var(--surface-alt);
+      text-decoration: none;
+    }
+
+    .toc .toc-sub {
+      padding-left: 20px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .progress-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--steel-light), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .btn-reset {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.38rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .card h3 {
+      margin: 22px 0 8px;
+      font-size: 1.07rem;
+      color: var(--ink);
+    }
+
+    .section-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--steel);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex: 0 0 28px;
+    }
+
+    .section-num.gold { background: var(--gold); color: #222a31; }
+
+    .user-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .user-bar label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .user-bar input {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--ink);
+      width: 150px;
+    }
+
+    .user-bar .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .step {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      background: var(--surface-alt);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-bottom: 8px;
+    }
+
+    .step-check {
+      width: 19px;
+      height: 19px;
+      margin-top: 3px;
+      accent-color: var(--ok);
+      cursor: pointer;
+      flex: 0 0 19px;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .step.done {
+      border-color: rgba(31, 122, 77, 0.4);
+      background: var(--ok-soft);
+    }
+
+    .step.done .step-title {
+      color: var(--ok);
+    }
+
+    .step-body {
+      padding-left: 30px;
+    }
+
+    .verify {
+      margin-top: 10px;
+      font-size: 0.89rem;
+      background: var(--ok-soft);
+      border-left: 3px solid var(--ok);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      color: var(--ink);
+    }
+
+    .callout {
+      margin: 14px 0;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      border-left: 4px solid var(--steel);
+      background: var(--surface-alt);
+    }
+
+    .callout.warn {
+      border-left-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .callout strong { color: var(--ink); }
+
+    .code-card {
+      margin: 10px 0 6px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2b3540;
+      background: var(--code-bg);
+    }
+
+    .code-head {
+      background: var(--code-head);
+      color: #c5d1dd;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      gap: 10px;
+    }
+
+    .code-lang {
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .code-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-mini {
+      background: rgba(255,255,255,0.1);
+      color: #eef4fa;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover { background: rgba(255,255,255,0.22); }
+    .btn-mini.copied { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+    .btn-dl { background: rgba(217, 165, 32, 0.25); border-color: rgba(217, 165, 32, 0.55); color: #f8de8c; }
+
+    pre {
+      margin: 0;
+      padding: 13px 15px;
+      overflow-x: auto;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.855rem;
+      line-height: 1.5;
+      color: var(--code-ink);
+    }
+
+    code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.88em;
+    }
+
+    p code, li code, td code, .verify code, .callout code {
+      background: rgba(96, 114, 130, 0.14);
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0 8px;
+    }
+
+    .tab-btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--steel);
+      color: #fff;
+      border-color: var(--steel);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .icon-preview-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+
+    .preview-tile {
+      width: 96px;
+      height: 96px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .preview-tile.light { background: #eef2f6; }
+    .preview-tile.dark { background: #232c36; }
+    .preview-tile svg { width: 100%; height: 100%; }
+
+    .desktop-mock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2d4356, #1d2d3b);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+    }
+
+    .desktop-mock svg { width: 54px; height: 54px; }
+
+    .arch-wrap {
+      margin: 14px 0;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .arch-svg {
+      width: 100%;
+      min-width: 620px;
+      height: auto;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.91rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      background: var(--surface-alt);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    details[open] summary { margin-bottom: 10px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .mini-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .mini-box h4 { margin: 0 0 6px; font-size: 0.96rem; }
+
+    .footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 10px 0 0;
+    }
+
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .card { padding: 20px 18px; }
+      .step-body { padding-left: 0; margin-top: 8px; }
+    }
+
+    @media print {
+      body { background: #fff; color: #000; font-size: 10.5pt; }
+      .sidebar, .hero-controls, .btn-mini, .user-bar { display: none !important; }
+      .layout { grid-template-columns: 1fr; margin: 0; padding: 0; }
+      .card { box-shadow: none; break-inside: avoid; border-color: #ccc; }
+      .code-card { border-color: #bbb; }
+      pre { white-space: pre-wrap; word-break: break-word; font-size: 8.5pt; }
+      .topbar { background: #2c353d !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="hero-left">
+        <div class="hero-icon"><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect x="24" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="88" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="14" y="14" width="100" height="94" rx="12" fill="#465461" stroke="#222a31" stroke-width="4"/><rect x="26" y="26" width="76" height="70" rx="6" fill="#607282" stroke="#2c353d" stroke-width="3"/><rect x="21" y="34" width="8" height="16" rx="2" fill="#2c353d"/><rect x="21" y="72" width="8" height="16" rx="2" fill="#2c353d"/><circle cx="63" cy="61" r="21" fill="#cfd8df" stroke="#2c353d" stroke-width="3"/><circle cx="63" cy="61" r="15" fill="#3a4650"/><line x1="63" y1="45" x2="63" y2="77" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="47" y1="61" x2="79" y2="61" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="52" y1="50" x2="74" y2="72" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><line x1="52" y1="72" x2="74" y2="50" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><circle cx="63" cy="61" r="6" fill="#d9a520" stroke="#2c353d" stroke-width="2"/><rect x="89" y="51" width="7" height="20" rx="2.5" fill="#d9a520" stroke="#2c353d" stroke-width="1.5"/><circle cx="63" cy="40" r="2.2" fill="#e05252"/></svg></div>
+        <div class="hero-text">
+          <h1>Zaszyfrowany sejf na pulpicie Linux</h1>
+          <p>Kompletna instrukcja krok po kroku (wydanie zaktualizowane): szyfrowanie <code>gocryptfs</code> + okienko hasła <code>zenity</code> (z ponownym otwieraniem ukrytego folderu <strong>Zostaw otwarty i otwórz</strong>) + własna ikona sejfu SVG + obsługa FUSE (w tym Proxmox LXC), wariant zapasowy <code>7z</code> oraz rozwiązywanie problemów.</p>
+          <div class="hero-badges">
+            <span class="badge badge-gold">Szyfrowanie plików i nazw</span>
+            <span class="badge">gocryptfs + zenity</span>
+            <span class="badge">Proxmox LXC / FUSE</span>
+            <span class="badge">Własna ikona SVG</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-controls">
+        <button type="button" class="btn-top" id="themeToggle">Motyw ciemny</button>
+        <button type="button" class="btn-top" onclick="window.print()">Drukuj / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Spis treści</h2>
+      <ul class="toc">
+        <li><a href="#przeglad">Przegląd i zasada działania</a></li>
+        <li><a href="#metoda-fuse">1. Konfiguracja sejfu (FUSE + gocryptfs)</a></li>
+        <li><a href="#krok-1" class="toc-sub">1.1 Instalacja pakietów</a></li>
+        <li><a href="#krok-2" class="toc-sub">1.2 Aktywacja FUSE (/dev/fuse)</a></li>
+        <li><a href="#krok-3" class="toc-sub">1.3 Inicjalizacja sejfu i hasła</a></li>
+        <li><a href="#krok-4" class="toc-sub">1.4 Skrypt ~/sejf.sh</a></li>
+        <li><a href="#krok-5" class="toc-sub">1.5 Ikona sejfu (SVG)</a></li>
+        <li><a href="#krok-6" class="toc-sub">1.6 Skrót Sejf na pulpicie</a></li>
+        <li><a href="#krok-7" class="toc-sub">1.7 Test otwierania i zamykania</a></li>
+        <li><a href="#szybka-ikona">2. Sama podmiana ikony</a></li>
+        <li><a href="#jak-dziala-fuse">3. Jak działa FUSE i folder wymiany</a></li>
+        <li><a href="#metoda-7z">4. Wariant bez FUSE (7z AES-256)</a></li>
+        <li><a href="#rozwiazywanie">5. Diagnostyka i błędy</a></li>
+        <li><a href="#uprawnienia-mc">6. Uprawnienia root, mc i alternatywy</a></li>
+      </ul>
+
+      <div class="progress-box">
+        <div class="progress-meta">
+          <span>Postęp konfiguracji</span>
+          <span id="progressText">0 / 7</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <button type="button" class="btn-reset" id="resetProgress">Wyczyść zaznaczenia</button>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <!-- PRZEGLĄD -->
+      <section class="card" id="przeglad">
+        <h2><span class="section-num gold">★</span> Co otrzymasz i jak to działa</h2>
+        <p>Po dwukrotnym kliknięciu ikony <strong>Sejf</strong> na pulpicie pojawi się okienko z prośbą o hasło. Po wpisaniu poprawnego hasła odszyfrowany folder otworzy się automatycznie w menedżerze plików. Ponowne kliknięcie tej samej ikony pozwala albo ponownie otworzyć okno z dokumentami (<strong>Zostaw otwarty i otwórz</strong>, bez ponownego wpisywania hasła), albo zamknąć i zablokować sejf (<strong>Zamknij sejf</strong>). Całość działa bez uprawnień <code>root</code> na co dzień, a na dysku zaszyfrowane są zarówno pliki, jak i ich nazwy.</p>
+
+        <div class="grid-2">
+          <div class="mini-box">
+            <h4>Gdzie leżą pliki?</h4>
+            <ul style="margin:0; padding-left:18px; font-size:0.9rem;">
+              <li><code>~/.sejf_dane</code> — zaszyfrowany magazyn (nie modyfikuj ręcznie).</li>
+              <li><code>~/.sejf_otwarty</code> — punkt montowania (widok plików po otwarciu).</li>
+              <li><code>~/sejf.sh</code> — skrypt otwierający i zamykający sejf.</li>
+              <li><code>~/.local/share/icons/sejf.svg</code> — grafika ikony sejfu.</li>
+              <li><code>~/Pulpit/Sejf.desktop</code> (lub <code>~/Desktop/</code>) — ikona na pulpicie.</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <h4>Zasada numer jeden: uruchamiaj jako zwykły użytkownik</h4>
+            <p style="margin:0; font-size:0.9rem;">Całą konfigurację sejfu, ikony i skrótu wykonuj ze swojego konta (np. <code>dev</code>), <strong>bez <code>sudo</code></strong> — używaj <code>sudo</code> wyłącznie przy instalacji pakietów i poleceniu <code>modprobe</code>. Inaczej pliki trafią do <code>/root/</code> lub staną się własnością <code>root</code>.</p>
+          </div>
+        </div>
+
+        <div class="user-bar">
+          <label for="userInput">Nazwa Twojego użytkownika Linux:</label>
+          <input id="userInput" type="text" value="dev" maxlength="40" autocomplete="off" spellcheck="false">
+          <span class="hint">Uaktualnia podgląd przykładowych ścieżek poniżej (np. <code>/home/<span class="dyn-user">dev</span>/.local/share/icons/sejf.svg</code>).</span>
+        </div>
+      </section>
+
+      <!-- METODA 1: FUSE + GOCRYPTFS -->
+      <section class="card" id="metoda-fuse">
+        <h2><span class="section-num">1</span> Główna metoda: Sejf z <code>gocryptfs</code> + FUSE + ikoną</h2>
+        <p>Poniższe 7 kroków stawia kompletny sejf od zera. Polecenia używają zmiennej <code>$HOME</code>, więc zadziałają automatycznie na każdym koncie użytkownika (np. <code>/home/<span class="dyn-user">dev</span></code>). Zaznaczaj pola obok kroków, aby śledzić postęp.</p>
+
+        <!-- Krok 1 -->
+        <div class="step" id="krok-1">
+          <div class="step-head">
+            <input type="checkbox" class="step-check" data-step="s1" id="chk-s1">
+            <label class="step-title" for="chk-s1">Krok 1. Zainstaluj pakiety <code>gocryptfs</code>, <code>zenity</code> oraz <code>fuse3</code></label>
+          </div>
+          <div class="step-body">
+            <p>Wybierz polecenie dla swojej dystrybucji Linuksa:</p>
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-tab="deb">Ubuntu / Debian / Mint</button>
+              <button type="button" class="tab-btn" data-tab="fed">Fedora</button>
+              <button type="button" class="tab-btn" data-tab="arch">Arch / Manjaro</button>
+            </div>
+            <div class="tab-panel active" data-panel="deb">
+              <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — Ubuntu / Debian / Linux Mint</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-inst-deb">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-inst-deb">sudo apt update &amp;&amp; sudo apt install -y gocryptfs zenity fuse3</code></pre>
+</div>
+            </div>
+            <div class="tab-panel" data-panel="fed">
+              <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — Fedora</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-inst-fed">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-inst-fed">sudo dnf install -y gocryptfs zenity fuse3</code></pre>
+</div>
+            </div>
+            <div class="tab-panel" data-panel="arch">
+              <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — Arch Linux / Manjaro</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-inst-arch">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-inst-arch">sudo pacman -S gocryptfs zenity fuse3</code></pre>
+</div>
+            </div>
+            <p style="margin:10px 0 4px;">Sprawdź zainstalowane wersje:</p>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — weryfikacja</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-ver-tools">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-ver-tools">gocryptfs -version &amp;&amp; zenity --version</code></pre>
+</div>
+            <div class="verify"><strong>Weryfikacja:</strong> Oba polecenia powinny wypisać numery wersji bez komunikatów błędów.</div>
+          </div>
+        </div>
+
+        <!-- Krok 2 -->
+        <div class="step" id="krok-2">
+          <div class="step-head">
+            <input type="checkbox" class="step-check" data-step="s2" id="chk-s2">
+            <label class="step-title" for="chk-s2">Krok 2. Sprawdź i włącz urządzenie FUSE (<code>/dev/fuse</code>)</label>
+          </div>
+          <div class="step-body">
+            <p><code>gocryptfs</code> potrzebuje aktywnego urządzenia <code>/dev/fuse</code>. Najpierw sprawdź, czy już istnieje:</p>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — sprawdzenie /dev/fuse</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-chk-fuse">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-chk-fuse">ls -l /dev/fuse</code></pre>
+</div>
+            <p style="margin:10px 0 4px;">Jeśli wyświetla się <code>crw-rw-rw- ... /dev/fuse</code>, przejdź od razu do kroku 3. Jeśli pliku brak:</p>
+
+            <details>
+              <summary>A. Kontener LXC w Proxmox VE (np. jądro z końcówką <code>-pve</code> i błąd <code>Module fuse not found</code>)</summary>
+              <p>Kontener LXC współdzieli jądro z hostem Proxmox i nie ma własnych modułów w <code>/lib/modules/...</code>, więc <code>sudo modprobe fuse</code> wewnątrz kontenera nie zadziała. Włącz FUSE po stronie Proxmoxa:</p>
+              <ol style="padding-left:20px; margin:8px 0;">
+                <li>W panelu webowym Proxmox otwórz swój kontener → <strong>Options</strong> → <strong>Features</strong> → <strong>Edit</strong> → zaznacz <strong>FUSE</strong> → kliknij <strong>OK</strong>.</li>
+                <li>Zrestartuj kontener przyciskiem <strong>Reboot</strong>.</li>
+                <li>Opcjonalnie z konsoli samego <em>hosta</em> Proxmox (nie kontenera):</li>
+              </ol>
+              <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — na hoście Proxmox</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-pct-fuse">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-pct-fuse">pct config ID_KONTENERA | grep features
+# Dopisz fuse=1 do istniejących opcji (np. jeśli masz już nesting=1):
+pct set ID_KONTENERA -features nesting=1,fuse=1
+pct reboot ID_KONTENERA</code></pre>
+</div>
+              <p style="font-size:0.87rem; color:var(--muted); margin-top:6px;">Nie masz dostępu do panelu Proxmox? Przejdź do <a href="#metoda-7z">Sekcji 4 — wariantu bez FUSE (<code>7z</code>)</a>.</p>
+            </details>
+
+            <details>
+              <summary>B. Zwykły komputer / maszyna wirtualna (VM) / host fizyczny</summary>
+              <p>Możesz upewnić się, czy nie jesteś w LXC:</p>
+              <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — wykrywanie LXC vs HOST</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-chk-lxc">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-chk-lxc">grep -qa container=lxc /proc/1/environ &amp;&amp; echo LXC || echo HOST</code></pre>
+</div>
+              <p>Dla zwykłego systemu załaduj moduł jądra <code>fuse</code>:</p>
+              <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — ładowanie modułu fuse</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-modprobe">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-modprobe">sudo modprobe fuse &amp;&amp; ls -l /dev/fuse</code></pre>
+</div>
+              <p style="font-size:0.88rem;">Aby ładował się automatycznie po restarcie:</p>
+              <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — trwałe włączenie przy starcie</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-persist-fuse">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-persist-fuse">echo &quot;fuse&quot; | sudo tee /etc/modules-load.d/fuse.conf</code></pre>
+</div>
+              <p style="font-size:0.86rem; color:var(--muted);">Jeśli po aktualizacji jądra występuje błąd <code>Module fuse not found</code> na hoście, wystarczy zwykle zwykły restart komputera.</p>
+            </details>
+            <div class="verify"><strong>Weryfikacja:</strong> Polecenie <code>ls -l /dev/fuse</code> powinno pokazać wpis urządzenia <code>/dev/fuse</code>.</div>
+          </div>
+        </div>
+
+        <!-- Krok 3 -->
+        <div class="step" id="krok-3">
+          <div class="step-head">
+            <input type="checkbox" class="step-check" data-step="s3" id="chk-s3">
+            <label class="step-title" for="chk-s3">Krok 3. Utwórz ukryte foldery i zainicjuj szyfrowanie sejfu</label>
+          </div>
+          <div class="step-body">
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — inicjalizacja gocryptfs</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-init-safe">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-init-safe">mkdir -p &quot;$HOME/.sejf_dane&quot; &quot;$HOME/.sejf_otwarty&quot;
+gocryptfs -init &quot;$HOME/.sejf_dane&quot;</code></pre>
+</div>
+            <p style="font-size:0.9rem;">Wpisz wybrane hasło i powtórz je (podczas wpisywania znaki w terminalu są niewidoczne).</p>
+            <div class="callout warn">
+              <strong>Zapisz klucz główny (<em>master key</em>)!</strong> Po utworzeniu sejfu terminal wyświetli długi ciąg znaków. Zapisz go w bezpiecznym miejscu poza komputerem (np. na kartce). W razie zapomnienia hasła klucz główny jest jedyną drogą do odzyskania plików — bez obu danych zawartość przepadnie bezpowrotnie.
+            </div>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — sprawdzenie folderów</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-ver-init">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-ver-init">ls -la &quot;$HOME/.sejf_dane&quot; &quot;$HOME/.sejf_otwarty&quot;</code></pre>
+</div>
+            <div class="verify"><strong>Weryfikacja:</strong> W <code>~/.sejf_dane</code> powinien znajdować się plik <code>gocryptfs.conf</code> (oraz zwykle <code>gocryptfs.diriv</code>), a katalog <code>~/.sejf_otwarty</code> przed otwarciem musi być pusty (tylko <code>.</code> i <code>..</code>).</div>
+          </div>
+        </div>
+
+        <!-- Krok 4 -->
+        <div class="step" id="krok-4">
+          <div class="step-head">
+            <input type="checkbox" class="step-check" data-step="s4" id="chk-s4">
+            <label class="step-title" for="chk-s4">Krok 4. Utwórz skrypt <code>~/sejf.sh</code> (z czytelnym wyświetlaniem błędów)</label>
+          </div>
+          <div class="step-body">
+            <p>Zaktualizowana wersja skryptu: w razie problemu pokazuje dokładny komunikat z <code>gocryptfs</code>, a gdy sejf jest już otwarty (nawet po zamknięciu samego okna folderu krzyżykiem), przycisk <strong>Zostaw otwarty i otwórz</strong> ponownie otwiera ukryty katalog <code>~/.sejf_otwarty</code> bez ponownego pytania o hasło (w <code>zenity --question</code> zamknięcie okienka dialogowego przez <code>×</code> lub <code>Esc</code> działa tak samo jak ten przycisk). Nie dodawaj spacji przed zamykającym słowem <code>EOF</code>.</p>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — utworzenie ~/sejf.sh</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-make-sh">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-make-sh">cat &lt;&lt;&#x27;EOF&#x27; &gt; &quot;$HOME/sejf.sh&quot;
+#!/usr/bin/env bash
+CIPHER=&quot;$HOME/.sejf_dane&quot;
+MOUNT=&quot;$HOME/.sejf_otwarty&quot;
+
+if mountpoint -q &quot;$MOUNT&quot;; then
+    if zenity --question --title=&quot;Sejf&quot; --text=&quot;Sejf jest teraz otwarty. Czy chcesz go zamknąć i zablokować?&quot; --ok-label=&quot;Zamknij sejf&quot; --cancel-label=&quot;Zostaw otwarty i otwórz&quot;; then
+        if command -v fusermount3 &gt;/dev/null 2&gt;&amp;1; then
+            fusermount3 -u &quot;$MOUNT&quot;
+        else
+            fusermount -u &quot;$MOUNT&quot;
+        fi
+        if mountpoint -q &quot;$MOUNT&quot;; then
+            zenity --error --title=&quot;Sejf&quot; --text=&quot;Nie udało się zamknąć sejfu. Zamknij otwarte pliki oraz okno folderu i spróbuj ponownie.&quot;
+        else
+            zenity --info --title=&quot;Sejf&quot; --text=&quot;Sejf został zamknięty i zaszyfrowany.&quot;
+        fi
+    else
+        xdg-open &quot;$MOUNT&quot; &gt;/dev/null 2&gt;&amp;1 &amp;
+    fi
+else
+    PASS=$(zenity --password --title=&quot;Sejf — podaj hasło&quot;) || exit 0
+    [ -z &quot;$PASS&quot; ] &amp;&amp; exit 0
+    ERRFILE=$(mktemp)
+    if printf &#x27;%s\n&#x27; &quot;$PASS&quot; | gocryptfs -q &quot;$CIPHER&quot; &quot;$MOUNT&quot; &gt;/dev/null 2&gt;&quot;$ERRFILE&quot;; then
+        rm -f &quot;$ERRFILE&quot;
+        unset PASS
+        xdg-open &quot;$MOUNT&quot; &gt;/dev/null 2&gt;&amp;1 &amp;
+    else
+        ERR=$(cat &quot;$ERRFILE&quot;)
+        rm -f &quot;$ERRFILE&quot;
+        unset PASS
+        zenity --error --no-markup --title=&quot;Sejf&quot; --text=&quot;Błąd otwierania sejfu:
+$ERR&quot;
+    fi
+fi
+EOF
+chmod +x &quot;$HOME/sejf.sh&quot;</code></pre>
+</div>
+            <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">Możesz też pobrać sam plik skryptu: <button type="button" class="btn-mini btn-dl" data-download="sejf.sh" data-target="c-raw-sh" style="color:#222a31; background:#f3d277; border-color:#c99316;">Pobierz sejf.sh</button> (po wrzuceniu do <code>~/</code> nadaj mu <code>chmod +x ~/sejf.sh</code>).</p>
+            <div style="display:none;"><pre><code id="c-raw-sh">#!/usr/bin/env bash
+CIPHER=&quot;$HOME/.sejf_dane&quot;
+MOUNT=&quot;$HOME/.sejf_otwarty&quot;
+
+if mountpoint -q &quot;$MOUNT&quot;; then
+    if zenity --question --title=&quot;Sejf&quot; --text=&quot;Sejf jest teraz otwarty. Czy chcesz go zamknąć i zablokować?&quot; --ok-label=&quot;Zamknij sejf&quot; --cancel-label=&quot;Zostaw otwarty i otwórz&quot;; then
+        if command -v fusermount3 &gt;/dev/null 2&gt;&amp;1; then
+            fusermount3 -u &quot;$MOUNT&quot;
+        else
+            fusermount -u &quot;$MOUNT&quot;
+        fi
+        if mountpoint -q &quot;$MOUNT&quot;; then
+            zenity --error --title=&quot;Sejf&quot; --text=&quot;Nie udało się zamknąć sejfu. Zamknij otwarte pliki oraz okno folderu i spróbuj ponownie.&quot;
+        else
+            zenity --info --title=&quot;Sejf&quot; --text=&quot;Sejf został zamknięty i zaszyfrowany.&quot;
+        fi
+    else
+        xdg-open &quot;$MOUNT&quot; &gt;/dev/null 2&gt;&amp;1 &amp;
+    fi
+else
+    PASS=$(zenity --password --title=&quot;Sejf — podaj hasło&quot;) || exit 0
+    [ -z &quot;$PASS&quot; ] &amp;&amp; exit 0
+    ERRFILE=$(mktemp)
+    if printf &#x27;%s\n&#x27; &quot;$PASS&quot; | gocryptfs -q &quot;$CIPHER&quot; &quot;$MOUNT&quot; &gt;/dev/null 2&gt;&quot;$ERRFILE&quot;; then
+        rm -f &quot;$ERRFILE&quot;
+        unset PASS
+        xdg-open &quot;$MOUNT&quot; &gt;/dev/null 2&gt;&amp;1 &amp;
+    else
+        ERR=$(cat &quot;$ERRFILE&quot;)
+        rm -f &quot;$ERRFILE&quot;
+        unset PASS
+        zenity --error --no-markup --title=&quot;Sejf&quot; --text=&quot;Błąd otwierania sejfu:
+$ERR&quot;
+    fi
+fi</code></pre></div>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — weryfikacja składni</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-ver-sh">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-ver-sh">ls -l &quot;$HOME/sejf.sh&quot; &amp;&amp; bash -n &quot;$HOME/sejf.sh&quot;</code></pre>
+</div>
+            <div class="verify"><strong>Weryfikacja:</strong> Uprawnienia powinny zawierać literę <code>x</code> (np. <code>-rwxr-xr-x</code>), a <code>bash -n</code> nie powinno wypisać żadnego błędu.</div>
+            <div class="callout" style="margin-bottom:0;">
+              <strong>Jak ręcznie zajrzeć do otwartego sejfu (gdy folder jest ukryty):</strong> katalog <code>/home/<span class="dyn-user">dev</span>/.sejf_otwarty</code> zaczyna się od kropki, więc menedżer plików domyślnie go ukrywa. Możesz go w każdej chwili otworzyć na trzy sposoby:
+              <ul style="margin:6px 0 0; padding-left:20px;">
+                <li>w katalogu domowym naciśnij <code>Ctrl + H</code> (w KDE Dolphin lub <code>mc</code>: <code>Alt + .</code>) i wejdź do <code>.sejf_otwarty</code>,</li>
+                <li>w pasku adresu menedżera plików naciśnij <code>Ctrl + L</code>, wpisz <code>/home/<span class="dyn-user">dev</span>/.sejf_otwarty</code> i naciśnij <code>Enter</code>,</li>
+                <li>albo w terminalu uruchom <code>xdg-open ~/.sejf_otwarty</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Krok 5 -->
+        <div class="step" id="krok-5">
+          <div class="step-head">
+            <input type="checkbox" class="step-check" data-step="s5" id="chk-s5">
+            <label class="step-title" for="chk-s5">Krok 5. Utwórz własną ikonę sejfu (<code>sejf.svg</code>)</label>
+          </div>
+          <div class="step-body">
+            <p>Format wektorowy SVG pozostaje ostry w każdym rozmiarze. Tak wygląda gotowa ikona w jasnym motywie, ciemnym motywie i jako skrót na pulpicie:</p>
+            <div class="icon-preview-grid">
+              <div>
+                <div class="preview-tile light"><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect x="24" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="88" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="14" y="14" width="100" height="94" rx="12" fill="#465461" stroke="#222a31" stroke-width="4"/><rect x="26" y="26" width="76" height="70" rx="6" fill="#607282" stroke="#2c353d" stroke-width="3"/><rect x="21" y="34" width="8" height="16" rx="2" fill="#2c353d"/><rect x="21" y="72" width="8" height="16" rx="2" fill="#2c353d"/><circle cx="63" cy="61" r="21" fill="#cfd8df" stroke="#2c353d" stroke-width="3"/><circle cx="63" cy="61" r="15" fill="#3a4650"/><line x1="63" y1="45" x2="63" y2="77" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="47" y1="61" x2="79" y2="61" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="52" y1="50" x2="74" y2="72" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><line x1="52" y1="72" x2="74" y2="50" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><circle cx="63" cy="61" r="6" fill="#d9a520" stroke="#2c353d" stroke-width="2"/><rect x="89" y="51" width="7" height="20" rx="2.5" fill="#d9a520" stroke="#2c353d" stroke-width="1.5"/><circle cx="63" cy="40" r="2.2" fill="#e05252"/></svg></div>
+                <div style="text-align:center; font-size:0.78rem; color:var(--muted); margin-top:4px;">Jasne tło</div>
+              </div>
+              <div>
+                <div class="preview-tile dark"><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect x="24" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="88" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="14" y="14" width="100" height="94" rx="12" fill="#465461" stroke="#222a31" stroke-width="4"/><rect x="26" y="26" width="76" height="70" rx="6" fill="#607282" stroke="#2c353d" stroke-width="3"/><rect x="21" y="34" width="8" height="16" rx="2" fill="#2c353d"/><rect x="21" y="72" width="8" height="16" rx="2" fill="#2c353d"/><circle cx="63" cy="61" r="21" fill="#cfd8df" stroke="#2c353d" stroke-width="3"/><circle cx="63" cy="61" r="15" fill="#3a4650"/><line x1="63" y1="45" x2="63" y2="77" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="47" y1="61" x2="79" y2="61" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="52" y1="50" x2="74" y2="72" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><line x1="52" y1="72" x2="74" y2="50" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><circle cx="63" cy="61" r="6" fill="#d9a520" stroke="#2c353d" stroke-width="2"/><rect x="89" y="51" width="7" height="20" rx="2.5" fill="#d9a520" stroke="#2c353d" stroke-width="1.5"/><circle cx="63" cy="40" r="2.2" fill="#e05252"/></svg></div>
+                <div style="text-align:center; font-size:0.78rem; color:var(--muted); margin-top:4px;">Ciemne tło</div>
+              </div>
+              <div class="desktop-mock">
+                <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect x="24" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="88" y="106" width="16" height="10" rx="3" fill="#2c353d"/><rect x="14" y="14" width="100" height="94" rx="12" fill="#465461" stroke="#222a31" stroke-width="4"/><rect x="26" y="26" width="76" height="70" rx="6" fill="#607282" stroke="#2c353d" stroke-width="3"/><rect x="21" y="34" width="8" height="16" rx="2" fill="#2c353d"/><rect x="21" y="72" width="8" height="16" rx="2" fill="#2c353d"/><circle cx="63" cy="61" r="21" fill="#cfd8df" stroke="#2c353d" stroke-width="3"/><circle cx="63" cy="61" r="15" fill="#3a4650"/><line x1="63" y1="45" x2="63" y2="77" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="47" y1="61" x2="79" y2="61" stroke="#e3eaef" stroke-width="4" stroke-linecap="round"/><line x1="52" y1="50" x2="74" y2="72" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><line x1="52" y1="72" x2="74" y2="50" stroke="#e3eaef" stroke-width="3" stroke-linecap="round"/><circle cx="63" cy="61" r="6" fill="#d9a520" stroke="#2c353d" stroke-width="2"/><rect x="89" y="51" width="7" height="20" rx="2.5" fill="#d9a520" stroke="#2c353d" stroke-width="1.5"/><circle cx="63" cy="40" r="2.2" fill="#e05252"/></svg>
+                <span>Sejf</span>
+              </div>
+              <div style="flex:1 1 220px; font-size:0.89rem;">
+                <p style="margin:0 0 8px;">Ścieżka docelowa (pamiętaj: to <strong>adres pliku</strong>, nie komenda do wpisywania sama w sobie):</p>
+                <p style="margin:0 0 10px;"><code>/home/<span class="dyn-user">dev</span>/.local/share/icons/sejf.svg</code></p>
+                <button type="button" class="btn-mini btn-dl" data-download="sejf.svg" data-target="c-raw-svg" style="color:#222a31; background:#f3d277; border-color:#c99316; padding:5px 12px;">Pobierz gotowy plik sejf.svg</button>
+              </div>
+            </div>
+            <div style="display:none;"><pre><code id="c-raw-svg">&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;128&quot; height=&quot;128&quot; viewBox=&quot;0 0 128 128&quot;&gt;&lt;rect x=&quot;24&quot; y=&quot;106&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;3&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;88&quot; y=&quot;106&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;3&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;14&quot; y=&quot;14&quot; width=&quot;100&quot; height=&quot;94&quot; rx=&quot;12&quot; fill=&quot;#465461&quot; stroke=&quot;#222a31&quot; stroke-width=&quot;4&quot;/&gt;&lt;rect x=&quot;26&quot; y=&quot;26&quot; width=&quot;76&quot; height=&quot;70&quot; rx=&quot;6&quot; fill=&quot;#607282&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;3&quot;/&gt;&lt;rect x=&quot;21&quot; y=&quot;34&quot; width=&quot;8&quot; height=&quot;16&quot; rx=&quot;2&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;21&quot; y=&quot;72&quot; width=&quot;8&quot; height=&quot;16&quot; rx=&quot;2&quot; fill=&quot;#2c353d&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;21&quot; fill=&quot;#cfd8df&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;3&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;15&quot; fill=&quot;#3a4650&quot;/&gt;&lt;line x1=&quot;63&quot; y1=&quot;45&quot; x2=&quot;63&quot; y2=&quot;77&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;47&quot; y1=&quot;61&quot; x2=&quot;79&quot; y2=&quot;61&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;52&quot; y1=&quot;50&quot; x2=&quot;74&quot; y2=&quot;72&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;52&quot; y1=&quot;72&quot; x2=&quot;74&quot; y2=&quot;50&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;6&quot; fill=&quot;#d9a520&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;2&quot;/&gt;&lt;rect x=&quot;89&quot; y=&quot;51&quot; width=&quot;7&quot; height=&quot;20&quot; rx=&quot;2.5&quot; fill=&quot;#d9a520&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;1.5&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;40&quot; r=&quot;2.2&quot; fill=&quot;#e05252&quot;/&gt;&lt;/svg&gt;</code></pre></div>
+
+            <p>Polecenie w jednej linii (bez <code>EOF</code>, odporne na wcięcia przy wklejaniu) — uruchom jako zwykły użytkownik (np. <code><span class="dyn-user">dev</span></code>), <strong>bez <code>sudo</code></strong>:</p>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — utworzenie ~/.local/share/icons/sejf.svg</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-make-icon">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-make-icon">mkdir -p &quot;$HOME/.local/share/icons&quot; &amp;&amp; printf &#x27;%s\n&#x27; &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;128&quot; height=&quot;128&quot; viewBox=&quot;0 0 128 128&quot;&gt;&lt;rect x=&quot;24&quot; y=&quot;106&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;3&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;88&quot; y=&quot;106&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;3&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;14&quot; y=&quot;14&quot; width=&quot;100&quot; height=&quot;94&quot; rx=&quot;12&quot; fill=&quot;#465461&quot; stroke=&quot;#222a31&quot; stroke-width=&quot;4&quot;/&gt;&lt;rect x=&quot;26&quot; y=&quot;26&quot; width=&quot;76&quot; height=&quot;70&quot; rx=&quot;6&quot; fill=&quot;#607282&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;3&quot;/&gt;&lt;rect x=&quot;21&quot; y=&quot;34&quot; width=&quot;8&quot; height=&quot;16&quot; rx=&quot;2&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;21&quot; y=&quot;72&quot; width=&quot;8&quot; height=&quot;16&quot; rx=&quot;2&quot; fill=&quot;#2c353d&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;21&quot; fill=&quot;#cfd8df&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;3&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;15&quot; fill=&quot;#3a4650&quot;/&gt;&lt;line x1=&quot;63&quot; y1=&quot;45&quot; x2=&quot;63&quot; y2=&quot;77&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;47&quot; y1=&quot;61&quot; x2=&quot;79&quot; y2=&quot;61&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;52&quot; y1=&quot;50&quot; x2=&quot;74&quot; y2=&quot;72&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;52&quot; y1=&quot;72&quot; x2=&quot;74&quot; y2=&quot;50&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;6&quot; fill=&quot;#d9a520&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;2&quot;/&gt;&lt;rect x=&quot;89&quot; y=&quot;51&quot; width=&quot;7&quot; height=&quot;20&quot; rx=&quot;2.5&quot; fill=&quot;#d9a520&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;1.5&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;40&quot; r=&quot;2.2&quot; fill=&quot;#e05252&quot;/&gt;&lt;/svg&gt;&#x27; &gt; &quot;$HOME/.local/share/icons/sejf.svg&quot;</code></pre>
+</div>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — weryfikacja pliku</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-ver-icon">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-ver-icon">ls -lh &quot;$HOME/.local/share/icons/sejf.svg&quot; &amp;&amp; head -c 80 &quot;$HOME/.local/share/icons/sejf.svg&quot;; echo</code></pre>
+</div>
+            <div class="verify"><strong>Weryfikacja:</strong> Plik powinien mieć rozmiar ok. 1 KB i zaczynać się od <code>&lt;svg xmlns=</code>. Jeśli chcesz go podejrzeć jako obrazek, wpisz <code>xdg-open "$HOME/.local/share/icons/sejf.svg"</code>.</div>
+          </div>
+        </div>
+
+        <!-- Krok 6 -->
+        <div class="step" id="krok-6">
+          <div class="step-head">
+            <input type="checkbox" class="step-check" data-step="s6" id="chk-s6">
+            <label class="step-title" for="chk-s6">Krok 6. Utwórz klikalną ikonę <code>Sejf</code> na pulpicie</label>
+          </div>
+          <div class="step-body">
+            <p>Polecenie automatycznie wykrywa folder <code>Pulpit</code> lub <code>Desktop</code> i zapisuje pełne ścieżki (środowiska graficzne zwykle nie rozwijają znaku <code>~</code> w polu <code>Icon=</code>):</p>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — utworzenie Sejf.desktop</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-make-desk">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-make-desk">DESKTOP_DIR=&quot;$(xdg-user-dir DESKTOP 2&gt;/dev/null)&quot;
+if [ -z &quot;$DESKTOP_DIR&quot; ] || [ &quot;$DESKTOP_DIR&quot; = &quot;$HOME&quot; ]; then
+    if [ -d &quot;$HOME/Pulpit&quot; ]; then
+        DESKTOP_DIR=&quot;$HOME/Pulpit&quot;
+    else
+        DESKTOP_DIR=&quot;$HOME/Desktop&quot;
+    fi
+fi
+mkdir -p &quot;$DESKTOP_DIR&quot;
+cat &lt;&lt;EOF &gt; &quot;$DESKTOP_DIR/Sejf.desktop&quot;
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Sejf
+Comment=Otwórz lub zamknij zaszyfrowany sejf
+Exec=&quot;$HOME/sejf.sh&quot;
+Icon=$HOME/.local/share/icons/sejf.svg
+Terminal=false
+EOF
+chmod +x &quot;$DESKTOP_DIR/Sejf.desktop&quot;
+ls -l &quot;$DESKTOP_DIR/Sejf.desktop&quot; &amp;&amp; grep -E &#x27;^(Exec|Icon)=&#x27; &quot;$DESKTOP_DIR/Sejf.desktop&quot;</code></pre>
+</div>
+            <ul style="font-size:0.9rem; margin:10px 0 0; padding-left:20px;">
+              <li><strong>Ubuntu / GNOME:</strong> jeśli ikona jest oznaczona jako niezaufana (czerwony krzyżyk lub brak uruchomienia), kliknij ją prawym przyciskiem myszy i wybierz <strong>Zezwól na uruchamianie</strong>.</li>
+              <li><strong>XFCE / MATE / KDE:</strong> kliknij wolne miejsce na pulpicie i naciśnij <strong>F5</strong> (lub wyloguj się i zaloguj ponownie do sesji pulpitu zdalnego, jeśli widać stary obrazek z pamięci podręcznej).</li>
+            </ul>
+            <div class="verify"><strong>Weryfikacja:</strong> Polecenie powinno wypisać pełne ścieżki z nazwą Twojego konta (np. <code>Icon=/home/<span class="dyn-user">dev</span>/.local/share/icons/sejf.svg</code>), a na pulpicie pojawi się stalowy sejf z pokrętłem i złotą klamką.</div>
+          </div>
+        </div>
+
+        <!-- Krok 7 -->
+        <div class="step" id="krok-7">
+          <div class="step-head">
+            <input type="checkbox" class="step-check" data-step="s7" id="chk-s7">
+            <label class="step-title" for="chk-s7">Krok 7. Przetestuj otwieranie, zapis i zamykanie sejfu</label>
+          </div>
+          <div class="step-body">
+            <ol style="padding-left:20px; margin:4px 0 10px;">
+              <li>Kliknij ikonę <strong>Sejf</strong> dwukrotnie, wpisz hasło i zatwierdź.</li>
+              <li>W otwartym oknie folderu <code>.sejf_otwarty</code> utwórz próbny plik tekstowy.</li>
+              <li>Zamknij okno menedżera plików krzyżykiem (<code>×</code>), kliknij ikonę <strong>Sejf</strong> i wybierz <strong>Zostaw otwarty i otwórz</strong> — okno folderu powinno otworzyć się ponownie bez pytania o hasło.</li>
+              <li>Ponownie zamknij okno menedżera plików, kliknij ikonę <strong>Sejf</strong> i wybierz <strong>Zamknij sejf</strong>.</li>
+            </ol>
+            <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — weryfikacja po zamknięciu</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-ver-closed">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-ver-closed">ls -la &quot;$HOME/.sejf_otwarty&quot; &amp;&amp; ls -la &quot;$HOME/.sejf_dane&quot;</code></pre>
+</div>
+            <div class="verify"><strong>Weryfikacja:</strong> Katalog <code>~/.sejf_otwarty</code> musi być pusty, a w <code>~/.sejf_dane</code> zobaczysz wyłącznie zaszyfrowane nazwy plików.</div>
+            <div class="callout warn" style="margin-bottom:0;">
+              <strong>Ważne:</strong> Samo zamknięcie okna menedżera plików (krzyżykiem <code>×</code>) <strong>nie blokuje sejfu</strong> — pozostaje on odszyfrowany, dopóki nie klikniesz ikony <strong>Sejf</strong> i nie wybierzesz <strong>Zamknij sejf</strong>. Aby wrócić do okienka z dokumentami, kliknij ikonę <strong>Sejf</strong> → <strong>Zostaw otwarty i otwórz</strong> (albo wciśnij <code>Ctrl + H</code> w katalogu domowym i wejdź do <code>.sejf_otwarty</code>). Jeśli przenosisz istniejące pliki do sejfu, usuń potem ich niezaszyfrowane kopie z pierwotnej lokalizacji.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAMA IKONA -->
+      <section class="card" id="szybka-ikona">
+        <h2><span class="section-num">2</span> Masz już działający sejf? Podmień samą ikonę</h2>
+        <p>Jeśli sejf już działa i brakuje tylko obrazka (albo <code>cat ~/.local/share/icons/sejf.svg</code> pokazał <em>„Nie ma takiego pliku ani katalogu”</em>), wykonaj wyłącznie poniższe dwa polecenia jako zwykły użytkownik (np. <code><span class="dyn-user">dev</span></code>, bez <code>sudo</code>):</p>
+        <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — utwórz sejf.svg na koncie dev</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-quick-svg">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-quick-svg">mkdir -p /home/dev/.local/share/icons &amp;&amp; printf &#x27;%s\n&#x27; &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;128&quot; height=&quot;128&quot; viewBox=&quot;0 0 128 128&quot;&gt;&lt;rect x=&quot;24&quot; y=&quot;106&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;3&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;88&quot; y=&quot;106&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;3&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;14&quot; y=&quot;14&quot; width=&quot;100&quot; height=&quot;94&quot; rx=&quot;12&quot; fill=&quot;#465461&quot; stroke=&quot;#222a31&quot; stroke-width=&quot;4&quot;/&gt;&lt;rect x=&quot;26&quot; y=&quot;26&quot; width=&quot;76&quot; height=&quot;70&quot; rx=&quot;6&quot; fill=&quot;#607282&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;3&quot;/&gt;&lt;rect x=&quot;21&quot; y=&quot;34&quot; width=&quot;8&quot; height=&quot;16&quot; rx=&quot;2&quot; fill=&quot;#2c353d&quot;/&gt;&lt;rect x=&quot;21&quot; y=&quot;72&quot; width=&quot;8&quot; height=&quot;16&quot; rx=&quot;2&quot; fill=&quot;#2c353d&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;21&quot; fill=&quot;#cfd8df&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;3&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;15&quot; fill=&quot;#3a4650&quot;/&gt;&lt;line x1=&quot;63&quot; y1=&quot;45&quot; x2=&quot;63&quot; y2=&quot;77&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;47&quot; y1=&quot;61&quot; x2=&quot;79&quot; y2=&quot;61&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;52&quot; y1=&quot;50&quot; x2=&quot;74&quot; y2=&quot;72&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;line x1=&quot;52&quot; y1=&quot;72&quot; x2=&quot;74&quot; y2=&quot;50&quot; stroke=&quot;#e3eaef&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;61&quot; r=&quot;6&quot; fill=&quot;#d9a520&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;2&quot;/&gt;&lt;rect x=&quot;89&quot; y=&quot;51&quot; width=&quot;7&quot; height=&quot;20&quot; rx=&quot;2.5&quot; fill=&quot;#d9a520&quot; stroke=&quot;#2c353d&quot; stroke-width=&quot;1.5&quot;/&gt;&lt;circle cx=&quot;63&quot; cy=&quot;40&quot; r=&quot;2.2&quot; fill=&quot;#e05252&quot;/&gt;&lt;/svg&gt;&#x27; &gt; /home/dev/.local/share/icons/sejf.svg</code></pre>
+</div>
+        <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — podmień linię Icon= w istniejącym Sejf.desktop</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-quick-icon">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-quick-icon">DESKTOP_FILE=$(ls &quot;$HOME/Pulpit/Sejf.desktop&quot; &quot;$HOME/Desktop/Sejf.desktop&quot; 2&gt;/dev/null | head -n1)
+if [ -n &quot;$DESKTOP_FILE&quot; ]; then
+    if grep -q &#x27;^Icon=&#x27; &quot;$DESKTOP_FILE&quot;; then
+        sed -i &quot;s|^Icon=.*|Icon=$HOME/.local/share/icons/sejf.svg|&quot; &quot;$DESKTOP_FILE&quot;
+    else
+        printf &#x27;\nIcon=%s/.local/share/icons/sejf.svg\n&#x27; &quot;$HOME&quot; &gt;&gt; &quot;$DESKTOP_FILE&quot;
+    fi
+    chmod +x &quot;$DESKTOP_FILE&quot;
+    touch &quot;$DESKTOP_FILE&quot;
+    grep &#x27;^Icon=&#x27; &quot;$DESKTOP_FILE&quot;
+else
+    echo &quot;Brak pliku Sejf.desktop w $HOME/Pulpit ani $HOME/Desktop&quot;
+fi</code></pre>
+</div>
+        <p style="font-size:0.9rem; margin-top:8px;"><strong>Chcesz użyć własnego obrazka z internetu (<code>.png</code> lub <code>.svg</code>)?</strong> Wrzuć go do <code>~/.local/share/icons/</code> (np. jako <code>moj_sejf.png</code>) i ustaw w <code>Sejf.desktop</code> pełną ścieżkę bez tyldy <code>~</code>, np. <code>Icon=/home/<span class="dyn-user">dev</span>/.local/share/icons/moj_sejf.png</code>. W większości środowisk graficznych da się to też zrobić klikając prawym przyciskiem myszy na ikonę <strong>Sejf</strong> → <strong>Właściwości</strong> → ikona → wybór pliku.</p>
+      </section>
+
+      <!-- JAK DZIAŁA FUSE I FOLDER WYMIANY -->
+      <section class="card" id="jak-dziala-fuse">
+        <h2><span class="section-num">3</span> Jak działa FUSE i skąd bierze się „folder wymiany”?</h2>
+        <p>Mechanizm <strong>FUSE</strong> (<em>Filesystem in Userspace</em>) tworzy wirtualne okno (pośrednika), dzięki któremu zwykły program działający w tle udaje normalny folder. Pliki z sejfu <strong>nie mają</strong> osobnej odszyfrowanej kopii na dysku — każda operacja odczytu lub zapisu jest tłumaczona w locie:</p>
+
+        <div class="arch-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 265" class="arch-svg" role="img" aria-label="Schemat działania FUSE między przestrzenią użytkownika a jądrem Linux">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#607282"/>
+    </marker>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c99316"/>
+    </marker>
+  </defs>
+  <!-- Background lanes -->
+  <rect x="10" y="10" width="800" height="118" rx="12" fill="#f2f6f9" stroke="#cfd8df" stroke-width="1.5"/>
+  <text x="26" y="32" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#465461" letter-spacing="0.06em">PRZESTRZEŃ UŻYTKOWNIKA (USERSPACE)</text>
+
+  <rect x="10" y="142" width="800" height="113" rx="12" fill="#e8eef3" stroke="#b9c6d1" stroke-width="1.5"/>
+  <text x="26" y="164" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#2c353d" letter-spacing="0.06em">JĄDRO SYSTEMU (LINUX KERNEL)</text>
+
+  <!-- Boxes -->
+  <rect x="30" y="48" width="195" height="62" rx="9" fill="#ffffff" stroke="#465461" stroke-width="2"/>
+  <text x="127" y="75" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#222a31">Menedżer plików / ls</text>
+  <text x="127" y="95" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#607282">~/.sejf_otwarty</text>
+
+  <rect x="315" y="48" width="160" height="62" rx="9" fill="#fff8e6" stroke="#d9a520" stroke-width="2"/>
+  <text x="395" y="75" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#614608">libfuse</text>
+  <text x="395" y="95" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#825f0d">mostek w przestrzeni uż.</text>
+
+  <rect x="545" y="44" width="245" height="72" rx="9" fill="#465461" stroke="#222a31" stroke-width="2"/>
+  <text x="667" y="69" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">Proces w tle (demon)</text>
+  <text x="667" y="88" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#f3d277">gocryptfs  (↔ ~/.sejf_dane)</text>
+  <text x="667" y="105" text-anchor="middle" font-family="monospace" font-size="10.8" fill="#cfd8df">lub xrdp-chansrv / gvfsd-fuse</text>
+
+  <!-- Kernel boxes -->
+  <rect x="62" y="180" width="205" height="58" rx="9" fill="#ffffff" stroke="#465461" stroke-width="2"/>
+  <text x="164" y="206" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#222a31">Warstwa VFS</text>
+  <text x="164" y="224" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#607282">wirtualny system plików</text>
+
+  <rect x="330" y="180" width="160" height="58" rx="9" fill="#3a4650" stroke="#222a31" stroke-width="2"/>
+  <text x="410" y="206" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">Moduł FUSE</text>
+  <text x="410" y="224" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#cfd8df">/dev/fuse</text>
+
+  <rect x="560" y="180" width="215" height="58" rx="9" fill="#ffffff" stroke="#8a99a8" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="667" y="206" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#465461">Dysk / Sieć (ext4, NFS)</text>
+  <text x="667" y="224" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#607282">zwykłe ścieżki (tu leży .sejf_dane)</text>
+
+  <!-- Arrows -->
+  <path d="M 127 110 L 127 177" stroke="#607282" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+  <path d="M 267 209 L 326 209" stroke="#607282" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+  <path d="M 402 180 L 402 114" stroke="#c99316" stroke-width="2.4" fill="none" marker-end="url(#arrGold)" marker-start="url(#arrGold)"/>
+  <path d="M 475 79 L 541 79" stroke="#c99316" stroke-width="2.4" fill="none" marker-end="url(#arrGold)" marker-start="url(#arrGold)"/>
+  <path d="M 667 116 L 667 177" stroke="#607282" stroke-width="2" stroke-dasharray="4,3" fill="none" marker-end="url(#arr)"/>
+
+  <!-- Labels -->
+  <text x="117" y="148" text-anchor="end" font-family="system-ui, sans-serif" font-size="10.8" fill="#465461">1. odczyt / zapis</text>
+  <text x="297" y="201" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.8" fill="#465461">2.</text>
+  <text x="414" y="148" font-family="system-ui, sans-serif" font-size="10.8" font-weight="600" fill="#825f0d">3. przekierowanie</text>
+  <text x="508" y="70" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.8" font-weight="600" fill="#825f0d">4. szyfruje</text>
+  <text x="678" y="148" font-family="system-ui, sans-serif" font-size="10.5" fill="#607282">5. zaszyfrowane bloki</text>
+</svg></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Folder / zasób</th>
+              <th>Program w tle (Userspace)</th>
+              <th>Co faktycznie robi i czy ruszać</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>thinclient_drives</code><br><span style="font-size:0.82rem; color:var(--muted);">(pojawia się po włączeniu FUSE w sesji RDP / <code>xrdp</code>)</span></td>
+              <td><code>xrdp-chansrv</code></td>
+              <td>Folder wymiany między Twoim komputerem a sesją zdalną (w środku bywa też ukryte <code>.clipboard</code> dla kopiuj-wklej). <strong>Nic z sejfu tam samo nie trafia.</strong> Zostaw go — po rozłączeniu sesji znika sam.</td>
+            </tr>
+            <tr>
+              <td><code>~/.sejf_otwarty</code><br><span style="font-size:0.82rem; color:var(--muted);">(widoczny w panelu bocznym jako dysk)</span></td>
+              <td><code>gocryptfs</code></td>
+              <td>Twój otwarty sejf. W locie szyfruje i odszyfrowuje dane z <code>~/.sejf_dane</code>. <strong>Nie usuwaj go przez <code>rm</code></strong> — zamykaj wyłącznie ikoną <strong>Sejf</strong>.</td>
+            </tr>
+            <tr>
+              <td>Zasoby <code>gvfs</code></td>
+              <td><code>gvfsd-fuse</code></td>
+              <td>Wirtualne zasoby środowiska graficznego (udziały sieciowe, kosz). Systemowy i bezpieczny — zostaw w spokoju.</td>
+            </tr>
+            <tr>
+              <td><em>swap</em> (pamięć wymiany)</td>
+              <td>mechanizm jądra Linux (bez FUSE)</td>
+              <td>Osobna przestrzeń dyskowa wspomagająca RAM — to nie jest folder do ręcznego trzymania plików.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.9rem; margin-bottom:4px;">Aby w 5 sekund sprawdzić, który program utworzył dany folder:</p>
+        <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — aktywne montowania FUSE</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-diag-mount">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-diag-mount">mount | grep -i fuse</code></pre>
+</div>
+      </section>
+
+      <!-- METODA 2: BEZ FUSE (7z) -->
+      <section class="card" id="metoda-7z">
+        <h2><span class="section-num">4</span> Wariant zapasowy bez FUSE (np. Proxmox LXC bez dostępu do hosta)</h2>
+        <p>Jeśli kiedyś nie będziesz mógł włączyć FUSE, możesz zastąpić sam skrypt <code>~/sejf.sh</code> wersją opartą na zaszyfrowanym archiwum <strong>7z (AES-256 + szyfrowanie nazw plików <code>-mhe=on</code>, bez kompresji <code>-mx=0</code>)</strong>. Ta sama ikona <strong>Sejf</strong> na pulpicie zadziała od razu bez modułów jądra i bez restartu (przycisk <strong>Zostaw otwarty i otwórz</strong> działa tu tak samo jak w wariancie FUSE).</p>
+        <div class="callout warn">
+          <strong>Ograniczenie względem <code>gocryptfs</code>:</strong> dopóki sejf w wariancie <code>7z</code> jest otwarty, pliki leżą tymczasowo odszyfrowane w katalogu <code>~/.sejf_otwarty</code> (chronionym przez <code>umask 077</code>). Przy zamykaniu standardowe usunięcie nie nadpisuje fizycznych bloków dysku na hoście. Dla pełnego szyfrowania w locie używaj metody 1 (<code>gocryptfs</code> + FUSE).
+        </div>
+        <details>
+          <summary>Rozwiń polecenia instalacji i pełny skrypt <code>~/sejf.sh</code> dla wariantu <code>7z</code></summary>
+          <p style="margin-top:8px;">1. Zainstaluj <code>7z</code> i usuń pusty katalog ze starej próby <code>gocryptfs</code>:</p>
+          <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — instalacja 7z</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-alt-inst">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-alt-inst">sudo apt update &amp;&amp; (sudo apt install -y 7zip || sudo apt install -y p7zip-full)
+rmdir &quot;$HOME/.sejf_otwarty&quot; 2&gt;/dev/null || true</code></pre>
+</div>
+          <p style="margin-top:10px;">2. Podmień <code>~/sejf.sh</code> (przy pierwszym kliknięciu ikony ustawisz hasło dwukrotnie):</p>
+          <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — skrypt ~/sejf.sh (wersja 7z bez FUSE)</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-alt-sh">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-alt-sh">cat &lt;&lt;&#x27;EOF&#x27; &gt; &quot;$HOME/sejf.sh&quot;
+#!/usr/bin/env bash
+umask 077
+ARCHIVE=&quot;$HOME/.sejf_dane.7z&quot;
+WORK=&quot;$HOME/.sejf_otwarty&quot;
+
+if ! command -v 7z &gt;/dev/null 2&gt;&amp;1; then
+    zenity --error --title=&quot;Sejf&quot; --text=&quot;Brak programu 7z. Zainstaluj pakiet 7zip lub p7zip-full.&quot;
+    exit 1
+fi
+
+if [ -d &quot;$WORK&quot; ]; then
+    if zenity --question --title=&quot;Sejf&quot; --text=&quot;Sejf jest otwarty. Zapisać zmiany i zamknąć?&quot; --ok-label=&quot;Zamknij i zaszyfruj&quot; --cancel-label=&quot;Zostaw otwarty i otwórz&quot;; then
+        PASS=$(zenity --password --title=&quot;Sejf — podaj hasło, aby zamknąć&quot;) || exit 0
+        [ -z &quot;$PASS&quot; ] &amp;&amp; exit 0
+
+        if [ -f &quot;$ARCHIVE&quot; ] &amp;&amp; ! 7z t -p&quot;$PASS&quot; &quot;$ARCHIVE&quot; &gt;/dev/null 2&gt;&amp;1; then
+            unset PASS
+            zenity --error --title=&quot;Sejf&quot; --text=&quot;Nieprawidłowe hasło. Sejf pozostał otwarty.&quot;
+            exit 1
+        fi
+
+        if [ -z &quot;$(ls -A &quot;$WORK&quot;)&quot; ]; then
+            unset PASS
+            rm -rf &quot;$WORK&quot; &quot;$ARCHIVE&quot;
+            zenity --info --title=&quot;Sejf&quot; --text=&quot;Sejf był pusty i został zamknięty.&quot;
+            exit 0
+        fi
+
+        TMP_ARCHIVE=&quot;$HOME/.sejf_tmp_$$.7z&quot;
+        rm -f &quot;$TMP_ARCHIVE&quot;
+        ERRFILE=$(mktemp)
+        if (cd &quot;$WORK&quot; &amp;&amp; 7z a -t7z -mhe=on -mx=0 -p&quot;$PASS&quot; &quot;$TMP_ARCHIVE&quot; . &gt;/dev/null 2&gt;&quot;$ERRFILE&quot;) \
+           &amp;&amp; 7z t -p&quot;$PASS&quot; &quot;$TMP_ARCHIVE&quot; &gt;/dev/null 2&gt;&gt;&quot;$ERRFILE&quot;; then
+            mv -f &quot;$TMP_ARCHIVE&quot; &quot;$ARCHIVE&quot;
+            rm -rf &quot;$WORK&quot; &quot;$ERRFILE&quot;
+            unset PASS
+            zenity --info --title=&quot;Sejf&quot; --text=&quot;Zmiany zapisane. Sejf jest zamknięty i zaszyfrowany.&quot;
+        else
+            ERR=$(cat &quot;$ERRFILE&quot;)
+            rm -f &quot;$TMP_ARCHIVE&quot; &quot;$ERRFILE&quot;
+            unset PASS
+            zenity --error --no-markup --title=&quot;Sejf&quot; --text=&quot;Błąd podczas zamykania sejfu (pliki nie zostały usunięte):
+$ERR&quot;
+        fi
+    else
+        xdg-open &quot;$WORK&quot; &gt;/dev/null 2&gt;&amp;1 &amp;
+    fi
+elif [ -f &quot;$ARCHIVE&quot; ]; then
+    PASS=$(zenity --password --title=&quot;Sejf — podaj hasło&quot;) || exit 0
+    [ -z &quot;$PASS&quot; ] &amp;&amp; exit 0
+    mkdir -p &quot;$WORK&quot;
+    ERRFILE=$(mktemp)
+    if 7z x -y -p&quot;$PASS&quot; -o&quot;$WORK&quot; &quot;$ARCHIVE&quot; &gt;/dev/null 2&gt;&quot;$ERRFILE&quot;; then
+        rm -f &quot;$ERRFILE&quot;
+        unset PASS
+        xdg-open &quot;$WORK&quot; &gt;/dev/null 2&gt;&amp;1 &amp;
+    else
+        ERR=$(cat &quot;$ERRFILE&quot;)
+        rm -rf &quot;$WORK&quot; &quot;$ERRFILE&quot;
+        unset PASS
+        zenity --error --no-markup --title=&quot;Sejf&quot; --text=&quot;Nieprawidłowe hasło lub błąd otwierania:
+$ERR&quot;
+    fi
+else
+    PASS1=$(zenity --password --title=&quot;Nowy sejf — ustaw hasło&quot;) || exit 0
+    [ -z &quot;$PASS1&quot; ] &amp;&amp; exit 0
+    PASS2=$(zenity --password --title=&quot;Nowy sejf — powtórz hasło&quot;) || exit 0
+    if [ &quot;$PASS1&quot; != &quot;$PASS2&quot; ]; then
+        unset PASS1 PASS2
+        zenity --error --title=&quot;Sejf&quot; --text=&quot;Hasła nie są identyczne.&quot;
+        exit 1
+    fi
+    mkdir -p &quot;$WORK&quot;
+    printf &#x27;Wrzuć tu swoje pliki. Po skończeniu kliknij ikonę Sejf na pulpicie, aby zapisać i zaszyfrować.\n&#x27; &gt; &quot;$WORK/INFO.txt&quot;
+    ERRFILE=$(mktemp)
+    if (cd &quot;$WORK&quot; &amp;&amp; 7z a -t7z -mhe=on -mx=0 -p&quot;$PASS1&quot; &quot;$ARCHIVE&quot; . &gt;/dev/null 2&gt;&quot;$ERRFILE&quot;); then
+        rm -f &quot;$ERRFILE&quot;
+        unset PASS1 PASS2
+        xdg-open &quot;$WORK&quot; &gt;/dev/null 2&gt;&amp;1 &amp;
+    else
+        ERR=$(cat &quot;$ERRFILE&quot;)
+        rm -rf &quot;$WORK&quot; &quot;$ARCHIVE&quot; &quot;$ERRFILE&quot;
+        unset PASS1 PASS2
+        zenity --error --no-markup --title=&quot;Sejf&quot; --text=&quot;Błąd tworzenia sejfu:
+$ERR&quot;
+    fi
+fi
+EOF
+chmod +x &quot;$HOME/sejf.sh&quot; &amp;&amp; bash -n &quot;$HOME/sejf.sh&quot;</code></pre>
+</div>
+          <p style="font-size:0.88rem; color:var(--muted);">Później używaj tej samej ikony <strong>Sejf</strong> z kroku 5–6. Przed zapisaniem zmian skrypt najpierw weryfikuje archiwum tymczasowe poleceniem <code>7z t</code>, więc błąd nie nadpisze istniejącego pliku <code>~/.sejf_dane.7z</code>.</p>
+        </details>
+      </section>
+
+      <!-- ROZWIĄZYWANIE PROBLEMÓW -->
+      <section class="card" id="rozwiazywanie">
+        <h2><span class="section-num">5</span> Diagnostyka i najczęstsze błędy</h2>
+        <p>Jeśli skrypt zgłasza błąd, uruchom <code>gocryptfs</code> ręcznie w terminalu, żeby zobaczyć pełną przyczynę:</p>
+        <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — ręczny test otwarcia sejfu</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-diag-man">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-diag-man">gocryptfs &quot;$HOME/.sejf_dane&quot; &quot;$HOME/.sejf_otwarty&quot;</code></pre>
+</div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Komunikat błędu</th>
+              <th>Przyczyna</th>
+              <th>Co zrobić</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/bin/fusermount3: fuse device not found</code></td>
+              <td>Brak aktywnego <code>/dev/fuse</code>.</td>
+              <td>Na zwykłym systemie uruchom <code>sudo modprobe fuse</code>; w kontenerze Proxmox LXC włącz <strong>FUSE</strong> w <em>Options → Features</em> i zrestartuj kontener.</td>
+            </tr>
+            <tr>
+              <td><code>Module fuse not found in directory /lib/modules/...-pve</code></td>
+              <td>Praca wewnątrz kontenera LXC w Proxmox (brak modułów jądra wewnątrz kontenera).</td>
+              <td>Nie uruchamiaj <code>modprobe</code> w kontenerze — włącz <strong>FUSE</strong> w panelu hosta Proxmox i zrób <strong>Reboot</strong> kontenera (albo użyj wariantu <code>7z</code> z sekcji 4).</td>
+            </tr>
+            <tr>
+              <td><code>Password incorrect.</code></td>
+              <td>Błędne hasło (często Caps Lock, układ <code>y</code>/<code>z</code> lub spacja).</td>
+              <td>Sprawdź wpisywane hasło; jeśli je zapomniałeś, użyj zapisanego klucza głównego (<em>master key</em>) do odzyskania dostępu.</td>
+            </tr>
+            <tr>
+              <td><code>mountpoint ... is not empty</code></td>
+              <td>Do <code>~/.sejf_otwarty</code> trafiły pliki, gdy sejf był zamknięty.</td>
+              <td>Przenieś je tymczasowo poza katalog montowania poleceniem poniżej (sprawdź też ukryte pliki przez <code>ls -la</code>).</td>
+            </tr>
+            <tr>
+              <td><code>Invalid cipherdir</code> / brak <code>gocryptfs.conf</code></td>
+              <td>Sejf nie został zainicjowany w <code>~/.sejf_dane</code>.</td>
+              <td>Jeśli folder jest pusty, uruchom <code>gocryptfs -init "$HOME/.sejf_dane"</code>. <strong>Nie uruchamiaj <code>-init</code></strong>, jeśli widzisz tam już zaszyfrowane pliki!</td>
+            </tr>
+            <tr>
+              <td><code>Transport endpoint is not connected</code></td>
+              <td>Zawieszony stary punkt montowania.</td>
+              <td>Odłącz go przez <code>fusermount3 -u "$HOME/.sejf_otwarty"</code> (lub <code>fusermount -u</code>).</td>
+            </tr>
+            <tr>
+              <td><code>cat: /home/<span class="dyn-user">dev</span>/.local/share/icons/sejf.svg: Nie ma takiego pliku</code></td>
+              <td>Polecenie tworzące plik nie wykonało się albo trafiło na konto <code>root</code> (<code>/root/...</code>).</td>
+              <td>Uruchom jednoliniowe polecenie z <a href="#szybka-ikona">Sekcji 2</a> jako zwykły użytkownik (<code><span class="dyn-user">dev</span></code>), bez <code>sudo</code>.</td>
+            </tr>
+            <tr>
+              <td>Ikona na pulpicie nie zmienia się po podmianie</td>
+              <td>Środowisko trzyma starą grafikę w pamięci podręcznej lub użyto <code>~</code> w <code>Icon=</code>.</td>
+              <td>Upewnij się, że <code>Icon=</code> ma pełną ścieżkę bez <code>~</code>, kliknij pulpit i naciśnij <strong>F5</strong> lub zaloguj się ponownie.</td>
+            </tr>
+            <tr>
+              <td>Po kliknięciu <em>Zostaw otwarty</em> nic się nie otwiera</td>
+              <td>Katalog <code>~/.sejf_otwarty</code> jest ukryty (kropka na początku nazwy), a starsza wersja <code>~/sejf.sh</code> nie miała gałęzi <code>else</code> z ponownym otwarciem folderu.</td>
+              <td>Doraźnie: naciśnij <code>Ctrl + H</code> w katalogu domowym (lub <code>Ctrl + L</code> i wpisz <code>/home/<span class="dyn-user">dev</span>/.sejf_otwarty</code> albo uruchom <code>xdg-open ~/.sejf_otwarty</code>). Na stałe: podmień <code>~/sejf.sh</code> na zaktualizowaną wersję z <a href="#krok-4">Kroku 4</a> (z przyciskiem <strong>Zostaw otwarty i otwórz</strong>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p style="font-size:0.9rem; margin:12px 0 4px;">Pomocnicze polecenia ratunkowe (odmontowanie zawieszonego sejfu i przeniesienie plików z niepustego <code>.sejf_otwarty</code>):</p>
+        <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — odmontowanie zawieszonego punktu</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-diag-umount">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-diag-umount">fusermount3 -u &quot;$HOME/.sejf_otwarty&quot; || fusermount -u &quot;$HOME/.sejf_otwarty&quot;</code></pre>
+</div>
+        <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — przeniesienie plików z niepustego ~/.sejf_otwarty</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-diag-rec">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-diag-rec">mkdir -p &quot;$HOME/Pulpit/odzyskane_z_otwartego&quot;
+mv &quot;$HOME/.sejf_otwarty&quot;/* &quot;$HOME/Pulpit/odzyskane_z_otwartego/&quot;
+ls -la &quot;$HOME/.sejf_otwarty&quot;</code></pre>
+</div>
+      </section>
+
+      <!-- ROOT, MC I ALTERNATYWY -->
+      <section class="card" id="uprawnienia-mc">
+        <h2><span class="section-num">6</span> Uprawnienia <code>root</code>, Midnight Commander (<code>mc</code>) i aplikacje GUI</h2>
+
+        <div class="grid-2">
+          <div class="mini-box">
+            <h4><code>mc</code> vs <code>sudo mc</code></h4>
+            <p style="font-size:0.9rem; margin:0 0 8px;"><strong>Midnight Commander</strong> to dwupanelowy menedżer plików w terminalu (<code>Tab</code> zmienia panel, <code>F3</code> podgląd, <code>F4</code> edycja, <code>F5</code> kopiuj, <code>F6</code> przenieś, <code>F8</code> usuń, <code>F10</code> lub <code>Esc Esc</code> wyjście).</p>
+            <ul style="font-size:0.88rem; margin:0; padding-left:18px;">
+              <li>Do sejfu, ikony i katalogu domowego używaj zwykłego <strong><code>mc</code></strong> (bez <code>sudo</code>).</li>
+              <li>Domyślnie FUSE ukrywa otwarty sejf (<code>~/.sejf_otwarty</code>) nawet przed <code>root</code>, więc w <code>sudo mc</code> dostaniesz tam zwykle brak dostępu.</li>
+              <li><code>sudo mc</code> zostaw wyłącznie do plików systemowych (np. <code>/etc</code>).</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <h4>Alternatywa: gotowe aplikacje graficzne</h4>
+            <ul style="font-size:0.9rem; margin:0; padding-left:18px;">
+              <li><strong>KDE Plasma:</strong> wbudowane narzędzie <strong>Plasma Vault</strong> w zasobniku systemowym (<em>Vaults → Create a New Vault</em>), integruje się z menedżerem Dolphin.</li>
+              <li><strong>GNOME i inne środowiska:</strong> aplikacja <strong>Vaults</strong> z Flathuba (<code>flatpak install flathub io.github.mpobaschnig.Vaults</code>), korzystająca z silników <code>gocryptfs</code> oraz <code>cryfs</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <details>
+          <summary>Dlaczego samo <code>chown root</code> / <code>chmod 700</code> nie zastąpi szyfrowania?</summary>
+          <p style="font-size:0.9rem; margin-top:6px;">Polecenia uprawnień chronią folder wyłącznie w trakcie działania systemu (i wymagają hasła <code>sudo</code> / <code>su</code>, przy czym <code>sudo</code> zwykle pamięta hasło przez ok. 5–15 min, chyba że wyczyścisz je przez <code>sudo -k</code>). Nie szyfrują danych na dysku — po uruchomieniu z Live USB lub wyjęciu dysku każdy odczyta pliki bez hasła.</p>
+          <div class="code-card">
+  <div class="code-head">
+    <span class="code-lang">bash — samo ograniczenie uprawnień dla root (bez szyfrowania)</span>
+    <div class="code-actions">
+      
+      <button type="button" class="btn-mini btn-copy" data-target="c-root-chmod">Kopiuj</button>
+    </div>
+  </div>
+  <pre><code id="c-root-chmod">sudo chown -R root:root /sciezka/do/folderu
+sudo chmod 700 /sciezka/do/folderu
+sudo chmod -R go-rwx /sciezka/do/folderu
+sudo -k</code></pre>
+</div>
+        </details>
+
+        <div class="footer">
+          Instrukcja lokalna HTML (wersja v2 — poprawka przycisku „Zostaw otwarty i otwórz”) — działa całkowicie offline (bez zewnętrznych bibliotek i fontów). Motyw jasny/ciemny, lista postępu i przyciski kopiowania działają bezpośrednio w przeglądarce.
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Motyw ciemny / jasny
+      const themeBtn = document.getElementById('themeToggle');
+      function applyTheme(dark) {
+        document.body.classList.toggle('dark', dark);
+        themeBtn.textContent = dark ? 'Motyw jasny' : 'Motyw ciemny';
+      }
+      try {
+        if (localStorage.getItem('sejf_theme') === 'dark') applyTheme(true);
+      } catch (e) {}
+      themeBtn.addEventListener('click', function () {
+        const isDark = !document.body.classList.contains('dark');
+        applyTheme(isDark);
+        try { localStorage.setItem('sejf_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      // Dynamiczna nazwa użytkownika w przykładach ścieżek
+      const userInput = document.getElementById('userInput');
+      const dynUsers = document.querySelectorAll('.dyn-user');
+      const quickSvgCode = document.getElementById('c-quick-svg');
+      const rawSvgText = document.getElementById('c-raw-svg').textContent;
+
+      function updateUser() {
+        const raw = (userInput.value || 'dev').trim().replace(/[^a-zA-Z0-9._-]/g, '') || 'dev';
+        dynUsers.forEach(function (el) { el.textContent = raw; });
+        if (quickSvgCode) {
+          quickSvgCode.textContent = "mkdir -p /home/" + raw + "/.local/share/icons && printf '%s\\n' '" + rawSvgText + "' > /home/" + raw + "/.local/share/icons/sejf.svg";
+        }
+      }
+      userInput.addEventListener('input', updateUser);
+
+      // Zakładki dystrybucji
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const tab = btn.getAttribute('data-tab');
+          const parent = btn.closest('.step-body') || document;
+          parent.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          parent.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          const panel = parent.querySelector('.tab-panel[data-panel="' + tab + '"]');
+          if (panel) panel.classList.add('active');
+        });
+      });
+
+      // Kopiowanie kodu (z fallbackiem dla lokalnego file://)
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
+        }
+        return fallbackCopy(text);
+      }
+      function fallbackCopy(text) {
+        return new Promise(function (resolve, reject) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            ok ? resolve() : reject();
+          } catch (e) {
+            document.body.removeChild(ta);
+            reject(e);
+          }
+        });
+      }
+      document.querySelectorAll('.btn-copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const el = document.getElementById(btn.getAttribute('data-target'));
+          if (!el) return;
+          const orig = btn.textContent;
+          copyText(el.textContent).then(function () {
+            btn.textContent = 'Skopiowano ✓';
+            btn.classList.add('copied');
+            setTimeout(function () {
+              btn.textContent = orig;
+              btn.classList.remove('copied');
+            }, 1600);
+          }).catch(function () {
+            btn.textContent = 'Zaznacz ręcznie';
+            setTimeout(function () { btn.textContent = orig; }, 1800);
+          });
+        });
+      });
+
+      // Pobieranie gotowych plików (sejf.svg / sejf.sh)
+      document.querySelectorAll('.btn-dl').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const name = btn.getAttribute('data-download');
+          const el = document.getElementById(btn.getAttribute('data-target'));
+          if (!el || !name) return;
+          const mime = name.endsWith('.svg') ? 'image/svg+xml;charset=utf-8' : 'text/x-shellscript;charset=utf-8';
+          const blob = new Blob([el.textContent + (name.endsWith('.sh') ? '\n' : '')], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+      });
+
+      // Lista kroków i pasek postępu
+      const checks = Array.from(document.querySelectorAll('.step-check'));
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const resetBtn = document.getElementById('resetProgress');
+
+      function refreshProgress() {
+        let doneCount = 0;
+        const state = {};
+        checks.forEach(function (chk) {
+          const step = chk.closest('.step');
+          if (chk.checked) {
+            doneCount++;
+            if (step) step.classList.add('done');
+          } else {
+            if (step) step.classList.remove('done');
+          }
+          state[chk.getAttribute('data-step')] = chk.checked;
+        });
+        progressText.textContent = doneCount + ' / ' + checks.length;
+        progressFill.style.width = (checks.length ? Math.round((doneCount / checks.length) * 100) : 0) + '%';
+        try { localStorage.setItem('sejf_steps', JSON.stringify(state)); } catch (e) {}
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('sejf_steps') || '{}');
+        checks.forEach(function (chk) {
+          if (saved[chk.getAttribute('data-step')]) chk.checked = true;
+        });
+      } catch (e) {}
+      checks.forEach(function (chk) { chk.addEventListener('change', refreshProgress); });
+      resetBtn.addEventListener('click', function () {
+        checks.forEach(function (chk) { chk.checked = false; });
+        refreshProgress();
+      });
+      refreshProgress();
+    })();
+  </script>
+</body>
+</html>
